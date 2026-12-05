@@ -1,0 +1,19 @@
+# Build artifacts
+build/
+cmake-build-*/
+out/
+
+# Local tooling / IDE
+.venv*/
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln
+*.vcxproj*
+
+# Runtime databases & caches
+*.db
+*.db-wal
+*.db-shm
+thumbs/
