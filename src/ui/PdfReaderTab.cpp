@@ -472,71 +472,81 @@ PdfReaderTab::PdfReaderTab(int64_t docId,
     splitter->setSizes({220, 920});
     root->addWidget(splitter, 1);
 
-    // VLC-inspired Bottom Control Deck: Page Seek Slider + Flat Transport Controls
+    // Single-line inline VLC-style bottom control toolbar
     m_controlDeck = new QWidget();
     m_controlDeck->setObjectName("readerToolbar");
-    auto* deckLay = new QVBoxLayout(m_controlDeck);
-    deckLay->setContentsMargins(8, 4, 8, 5);
-    deckLay->setSpacing(4);
+    auto* barLay = new QHBoxLayout(m_controlDeck);
+    barLay->setContentsMargins(6, 4, 6, 4);
+    barLay->setSpacing(4);
 
-    // Row 1: Full-width page scrub bar (like VLC timeline scrubber)
-    auto* scrubRow = new QHBoxLayout();
-    scrubRow->setSpacing(8);
+    m_prevPageBtn = new QPushButton();
+    m_prevPageBtn->setFixedSize(26, 26);
+    m_prevPageBtn->setToolTip("Previous Page");
+    m_nextPageBtn = new QPushButton();
+    m_nextPageBtn->setFixedSize(26, 26);
+    m_nextPageBtn->setToolTip("Next Page");
+
     m_pageSpin = new QSpinBox();
     m_pageSpin->setMinimum(1);
     m_pageSpin->setMaximum(qMax(1, m_doc->pageCount()));
-    m_pageSpin->setFixedWidth(64);
+    m_pageSpin->setFixedWidth(56);
+
     m_pageSlider = new QSlider(Qt::Horizontal);
     m_pageSlider->setMinimum(1);
     m_pageSlider->setMaximum(qMax(1, m_doc->pageCount()));
     m_pageSlider->setValue(1);
+    m_pageSlider->setMinimumWidth(90);
+    m_pageSlider->setToolTip("Scrub page");
+
     m_totalLbl = new QLabel(QString("/ %1").arg(qMax(1, m_doc->pageCount())));
-    m_totalLbl->setMinimumWidth(42);
-    scrubRow->addWidget(m_pageSpin);
-    scrubRow->addWidget(m_pageSlider, 1);
-    scrubRow->addWidget(m_totalLbl);
-    deckLay->addLayout(scrubRow);
-
-    // Row 2: Flat VLC-style transport & view controls
-    auto* barLay = new QHBoxLayout();
-    barLay->setSpacing(4);
-
-    m_prevPageBtn = new QPushButton();
-    m_prevPageBtn->setFixedWidth(28);
-    m_prevPageBtn->setToolTip("Previous Page");
-    m_nextPageBtn = new QPushButton();
-    m_nextPageBtn->setFixedWidth(28);
-    m_nextPageBtn->setToolTip("Next Page");
+    m_totalLbl->setMinimumWidth(36);
 
     m_drawerBtn = new QPushButton("Outline");
     m_drawerBtn->setCheckable(true);
     m_drawerBtn->setChecked(true);
+    m_drawerBtn->setToolTip("Toggle Outline / Pages Drawer");
 
-    m_fitWidthBtn = new QPushButton("Fit Width");
+    m_fitWidthBtn = new QPushButton("Fit W");
     m_fitWidthBtn->setCheckable(true);
     m_fitWidthBtn->setChecked(true);
-    m_fitPageBtn = new QPushButton("Fit Page");
-    m_rotateBtn  = new QPushButton("Rotate");
-    m_darkPdfBtn = new QPushButton("Night");
+    m_fitWidthBtn->setToolTip("Fit Width");
+    m_fitPageBtn = new QPushButton("Fit P");
+    m_fitPageBtn->setToolTip("Fit Page");
+    m_rotateBtn  = new QPushButton();
+    m_rotateBtn->setFixedSize(26, 26);
+    m_rotateBtn->setToolTip("Rotate 90°");
+    m_darkPdfBtn = new QPushButton();
+    m_darkPdfBtn->setFixedSize(26, 26);
     m_darkPdfBtn->setCheckable(true);
-    m_findBtn   = new QPushButton("Find");
-    m_folderBtn = new QPushButton("Folder");
+    m_darkPdfBtn->setToolTip("Night Page Mode");
+    m_findBtn   = new QPushButton();
+    m_findBtn->setFixedSize(26, 26);
+    m_findBtn->setToolTip("Find in PDF (Ctrl+F)");
+    m_folderBtn = new QPushButton();
+    m_folderBtn->setFixedSize(26, 26);
+    m_folderBtn->setToolTip("Reveal in Explorer");
 
     m_zoomOutBtn = new QPushButton();
-    m_zoomOutBtn->setFixedWidth(26);
+    m_zoomOutBtn->setFixedSize(24, 26);
+    m_zoomOutBtn->setToolTip("Zoom Out");
     m_zoomSlider = new QSlider(Qt::Horizontal);
     m_zoomSlider->setRange(25, 350);
     m_zoomSlider->setValue(100);
-    m_zoomSlider->setFixedWidth(96);
+    m_zoomSlider->setFixedWidth(74);
+    m_zoomSlider->setToolTip("Zoom");
     m_zoomInBtn = new QPushButton();
-    m_zoomInBtn->setFixedWidth(26);
+    m_zoomInBtn->setFixedSize(24, 26);
+    m_zoomInBtn->setToolTip("Zoom In");
     m_zoomLbl = new QLabel("100%");
-    m_zoomLbl->setFixedWidth(42);
+    m_zoomLbl->setFixedWidth(38);
     m_zoomLbl->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
     barLay->addWidget(m_prevPageBtn);
     barLay->addWidget(m_nextPageBtn);
-    barLay->addSpacing(4);
+    barLay->addWidget(m_pageSpin);
+    barLay->addWidget(m_pageSlider, 1);
+    barLay->addWidget(m_totalLbl);
+    barLay->addSpacing(6);
     barLay->addWidget(m_drawerBtn);
     barLay->addWidget(m_fitWidthBtn);
     barLay->addWidget(m_fitPageBtn);
@@ -544,12 +554,11 @@ PdfReaderTab::PdfReaderTab(int64_t docId,
     barLay->addWidget(m_darkPdfBtn);
     barLay->addWidget(m_findBtn);
     barLay->addWidget(m_folderBtn);
-    barLay->addStretch(1);
+    barLay->addSpacing(6);
     barLay->addWidget(m_zoomOutBtn);
     barLay->addWidget(m_zoomSlider);
     barLay->addWidget(m_zoomInBtn);
     barLay->addWidget(m_zoomLbl);
-    deckLay->addLayout(barLay);
     root->addWidget(m_controlDeck);
 
     populateOutline();
